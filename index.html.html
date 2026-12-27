@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Portfolio of Shahd Alhaj, AI Developer and Computer Systems Engineering student from Jenin.">
+<meta property="og:title" content="Shahd's shades: Shahd Alhaj, AI Developer">
+<meta property="og:description" content="Portfolio of Shahd Alhaj, AI Developer and Computer Systems Engineering student from Jenin.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='82' font-size='86'%3E🎀%3C/text%3E%3C/svg%3E">
+<title>Shahd Alhaj: pick a shade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#ffc7dd;--ink:#4a0a2c;--hot:#e0186c;--milk:#fff8fa}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--wall)}
+body{color:var(--ink);font:16px/1.6 'DM Sans',system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2{font-family:Shrikhand,cursive;font-weight:400}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+header{position:fixed;top:0;left:0;right:0;text-align:center;padding:max(14px,env(safe-area-inset-top)) 16px 0;pointer-events:none}
+h1{font-size:clamp(46px,9vw,100px);line-height:1.05;color:var(--hot);text-shadow:0 2px 0 #fff,0 7px 0 #a50b4b33}
+header p{font-weight:700;font-size:clamp(14px,2vw,19px)}
+#rack{position:fixed;left:0;right:0;bottom:0;padding:8px 8px max(12px,env(safe-area-inset-bottom));text-align:center}
+#hint{font-weight:700;margin-bottom:6px;font-size:14px}
+#nails{display:flex;justify-content:center;gap:clamp(5px,1.4vw,16px)}
+#nails button{width:clamp(34px,6vw,50px);height:clamp(52px,9vw,74px);border:0;cursor:pointer;background:#fde3d8;border-radius:50% 50% 38% 38%/62% 62% 22% 22%;box-shadow:inset 0 -6px 10px #c9786a44,0 6px 10px -4px #7a0c3a66;position:relative;overflow:hidden;transition:transform .25s}
+#nails button:hover{transform:translateY(-6px)}
+#nails i{position:absolute;inset:0;background:var(--c);transform:translateY(101%);transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+#nails button::after{content:"";position:absolute;left:22%;top:12%;width:16%;height:44%;border-radius:9px;background:#ffffffaa;rotate:8deg}
+#nails button.on i{transform:none}
+#nails button:not(.on)::before{content:"";position:absolute;left:18%;right:18%;bottom:9px;height:8px;border-radius:8px;background:var(--c)}
+#paint{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#panel{position:fixed;inset:0;z-index:4;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:78px 20px 110px;color:var(--fg)}
+#panel.show{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(22px)}}
+#inner{max-width:720px;margin:0 auto}
+#panel h2{font-size:clamp(38px,8vw,76px);line-height:1.12;margin-bottom:8px;text-shadow:0 3px 0 #0002}
+#panel .kind{font-weight:700;font-size:19px;margin-bottom:22px}
+#panel ul{list-style:none}
+#panel li{padding:13px 0;border-top:1px solid color-mix(in srgb,var(--fg) 30%,transparent);font-size:18px}
+#panel .stack{margin-top:18px;font-weight:700}
+#panel h3{margin:22px 0 4px;font-size:19px}
+.pill{display:inline-block;margin-top:20px;background:var(--fg);color:var(--bg);font-weight:700;padding:13px 26px;border-radius:99px;text-decoration:none;border:0;cursor:pointer;font-size:16px;font-family:inherit}
+#bar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:none;justify-content:center;gap:12px;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:var(--bg)}
+#bar.show{display:flex}#bar .pill{margin:0}
+#bar .ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header><h1>Shahd's shades</h1><p>Shahd Alhaj, AI Developer. Every bottle is something I made.</p></header>
+<div id="rack"><p id="hint" aria-live="polite">Pick a bottle and see what gets painted.</p><div id="nails"></div></div>
+<canvas id="paint" aria-hidden="true"></canvas>
+<div id="panel" role="dialog" aria-modal="true" aria-labelledby="ttl"><div id="inner"></div></div>
+<div id="bar"><button class="pill ghost" id="close">Back to the shelf</button><button class="pill" id="next">Next shade</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.CV={
+name:'Shahd Alhaj',role:'AI Developer',city:'Jenin, Palestine',mail:'shahdalhaj787@gmail.com',phone:'+970594236016',
+about:'AI developer and Computer Systems Engineering student. I build AI agent skills, AI-powered solutions and Python automation tools, on a web base of HTML, CSS, JavaScript, React, REST APIs and SQL.',
+edu:'B.Sc. Computer Systems Engineering, Arab American University Palestine, 2023 to 2028',
+projects:[
+{id:'triage',name:'Support Triage Simulator',tag:'Published AI product on Agensi, December 2026',stack:'Python, AI Agents, SKILL.md',points:['A commercial AI agent skill that simulates customer support.','Permission-based decision logic, input validation and automated reporting.','Decision accuracy checked against 24 predefined test cases.','Passed marketplace review and launched as a paid product.'],url:'https://agensi.io/skills/support-triage-simulator'},
+{id:'orderly',name:'Orderly',tag:'AI-powered order management',stack:'Python, AI Agents, JSON, Excel automation',points:['Turns Arabic and English customer chats into structured orders.','Validates orders, catches duplicates and writes the confirmation.','Exports reviewed orders to Excel, ready for delivery.']},
+{id:'csv',name:'CSV Import Checker',tag:'Published as an AI agent skill on Agensi',stack:'Python, data validation, automation',points:['Finds errors in CSV data before it is imported.','Catches duplicate IDs, missing values, invalid dates and inconsistent records.','Writes a report that says what to fix first.']},
+{id:'water',name:'Water Distribution Schedule',tag:'For Jenin Municipality',stack:'A civic application',points:['Helps citizens find the water schedule for their neighbourhood.','A friendly interface for a municipal service.','Built to solve a real community problem.']},
+{id:'coffee',name:'Coffee Roastery Database',tag:'SQL project',stack:'SQL, ERD, relational design',points:['A database for coffee factory operations.','Tables, relationships and queries for inventory and business processes.']}],
+wins:['NASA competition, astronaut health project, 2026','IEEE competition 2026: the team earned a ranking','Civic Mind AI project, 2026','Hackathon participant'],
+training:['Cybersecurity training, Ghazal Academy, August to November 2026','Zimam: leadership, advocacy and public relations','Muniverse: municipal solutions training','Engineers Association: market readiness','Caritas Jerusalem: career excellence'],
+activities:['BinX Tech ambassador','Ashers Team volunteer for university events'],
+skills:['AI agent development','Prompt engineering','Python automation','Excel automation','Data cleaning','Python','C++','Java','JavaScript','SQL','Assembly','HTML','CSS','React','REST APIs','Database design (ERD)','Basic machine learning','Public speaking','Event management','Teamwork','Leadership'],
+langs:'Arabic (native), English (intermediate)'};
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), c=CV, li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const P=id=>c.projects.find(p=>p.id===id);
+const proj=(id,shade,col,fg)=>{const p=P(id);return{shade,col,fg,short:p.name,html:`<h2 id="ttl">${p.name}</h2><p class="kind">${p.tag}</p>${li(p.points)}<p class="stack">${p.stack}</p>${p.url?`<a class="pill" href="${p.url}" target="_blank" rel="noopener">See it on Agensi</a>`:''}`}};
+const shades=[
+ {shade:'Hello Honey',col:'#f7a81b',fg:'#3d1c00',short:'About me',html:`<h2 id="ttl">Hi, I'm Shahd</h2><p class="kind">${c.role} from ${c.city}</p><p style="font-size:19px">${c.about}</p><h3>Study</h3><p>${c.edu}</p><h3>What I use</h3><p>${c.skills.join(', ')}.</p><h3>Languages</h3><p>${c.langs}</p>`},
+ proj('triage','Triage Cherry','#a80a35','#fff2f5'),
+ proj('orderly','Orderly Bubblegum','#ef5da8','#2e0018'),
+ proj('csv','Clean Data Lilac','#9b7fe0','#170638'),
+ proj('water','Water Blue','#1f9ec9','#001f2e'),
+ proj('coffee','Roastery Mocha','#6e3b2c','#fff1e8'),
+ {shade:'Say Hi Raspberry',col:'#e0186c',fg:'#fff5f9',short:'Journey and contact',html:`<h2 id="ttl">Where I have been</h2><h3>Competitions</h3>${li(c.wins)}<h3>Training</h3>${li(c.training)}<h3>Community</h3>${li(c.activities)}<h3>Write to me</h3><a class="pill" href="mailto:${c.mail}">${c.mail}</a> <a class="pill" href="tel:${c.phone}">${c.phone}</a>`}];
+
+/* ---------- nails: one per shade, painted once you have seen it ---------- */
+const nails=$('#nails'),seen=new Set();
+shades.forEach((s,i)=>{const b=document.createElement('button');b.style.setProperty('--c',s.col);b.innerHTML='<i></i>';b.setAttribute('aria-label',s.shade+': '+s.short);b.title=s.short;b.onclick=()=>open(i);nails.appendChild(b)});
+
+/* ---------- brush strokes that cover the screen ---------- */
+const cv=$('#paint'),x=cv.getContext('2d');let W,H,cur=-1,busy=false,strokes=[];
+function sizeP(){const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function plan(){const n=W<700?6:5,h=H/n;strokes=[];for(let i=0;i<n;i++){const L=i%2===0;const y=h*(i+.5);strokes.push({w:h*1.55,p:[[L?-h:W+h,y+rnd(-30,30)],[W*(L?.3:.7),y+rnd(-70,70)],[W*(L?.7:.3),y+rnd(-70,70)],[L?W+h:-h,y+rnd(-30,30)]],bristles:Array.from({length:22},()=>[rnd(-.5,.5),rnd(.8,1.04),rnd(-14,14)]),d:i*.09})}}
+const bez=(p,t)=>{const m=1-t,a=m*m*m,b=3*m*m*t,d=3*m*t*t,e=t*t*t;return[a*p[0][0]+b*p[1][0]+d*p[2][0]+e*p[3][0],a*p[0][1]+b*p[1][1]+d*p[2][1]+e*p[3][1]]};
+function seg(s,t,off,wid,style,alpha){x.globalAlpha=alpha;x.strokeStyle=style;x.lineWidth=wid;x.lineCap='round';x.lineJoin='round';x.beginPath();for(let i=0;i<=40;i++){const q=bez(s.p,t*i/40);i?x.lineTo(q[0],q[1]+off):x.moveTo(q[0],q[1]+off)}x.stroke();x.globalAlpha=1}
+function paintAt(k,col){x.clearRect(0,0,W,H);for(const s of strokes){const t=Math.min(1,Math.max(0,(k-s.d)/.55));if(!t)continue;const e=t*t*(3-2*t);
+ seg(s,e,0,s.w*.82,col,1);for(const[o,l,j]of s.bristles)seg(s,Math.min(1,e*l),o*s.w+j*.3,s.w*.07,col,1);
+ seg(s,e*.96,-s.w*.22,s.w*.07,'#fff',.2);seg(s,e*.9,-s.w*.3,s.w*.025,'#fff',.34)}}
+function anim(ms,fn,then){const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms);fn(k);k<1?requestAnimationFrame(f):then&&then()})(t0)}
+
+const panel=$('#panel'),bar=$('#bar'),root=document.documentElement;
+function show(i){const s=shades[i];cur=i;for(const el of[panel,bar]){el.style.setProperty('--fg',s.fg);el.style.setProperty('--bg',s.col)}
+ panel.style.background=s.col;$('#inner').innerHTML=s.html;panel.classList.remove('show');void panel.offsetWidth;panel.classList.add('show');bar.classList.add('show');panel.scrollTop=0;x.clearRect(0,0,W,H);busy=false;$('#close').focus({preventScroll:true})}
+function open(i){if(busy)return;busy=true;const s=shades[i];seen.add(i);nails.children[i].classList.add('on');
+ $('#hint').textContent=seen.size===shades.length?'Full manicure. You have seen every shade.':`${seen.size} of ${shades.length} nails painted. Collect them all.`;
+ lift(i);setTimeout(()=>{panel.classList.remove('show');bar.classList.remove('show');sizeP();plan();anim(900,k=>paintAt(k*1.05,s.col),()=>show(i))},cur<0?380:0)}
+function close(){if(busy)return;busy=true;const col=shades[cur].col;sizeP();x.fillStyle=col;x.fillRect(0,0,W,H);panel.classList.remove('show');bar.classList.remove('show');cur=-1;drop();
+ /* wipe it off with a cotton pad */
+ const r=Math.max(W,H)/7,rows=Math.ceil(H/(r*1.3))+1;let last=null;
+ anim(850,k=>{const q=k*rows,row=Math.floor(q),f=q-row,pt=[(row%2?1-f:f)*(W+r*2)-r,row*r*1.3+f*r*.5];x.globalCompositeOperation='destination-out';x.lineWidth=r*2;x.lineCap='round';x.beginPath();x.moveTo(...(last||pt));x.lineTo(...pt);x.stroke();x.globalCompositeOperation='source-over';last=pt},()=>{x.clearRect(0,0,W,H);busy=false})}
+$('#close').onclick=close;$('#next').onclick=()=>open((cur+1)%shades.length);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>=0)close()});
+
+/* ---------- the shelf ---------- */
+let R,S,C,bottles=[],picked=-1;
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+function label(text){const k=document.createElement('canvas');k.width=512;k.height=256;const g=k.getContext('2d');g.fillStyle='#fff8fa';g.beginPath();g.ellipse(256,128,250,120,0,0,7);g.fill();g.strokeStyle='#d8a24a';g.lineWidth=7;g.beginPath();g.ellipse(256,128,234,106,0,0,7);g.stroke();
+ g.fillStyle='#4a0a2c';g.textAlign='center';g.textBaseline='middle';const w=text.split(' '),a=w.slice(0,-1).join(' '),b=w[w.length-1];g.font="60px Shrikhand,cursive";g.fillText(a,256,96,380);g.fillText(b,256,170,380);const t=new THREE.CanvasTexture(k);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const lathe=(pts,m)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),48),m);
+function bottle(s){
+ const g=new THREE.Group(),std=o=>new THREE.MeshStandardMaterial(o);
+ const liquid=std({color:lin(s.col),roughness:.12,metalness:.15});
+ g.add(lathe([[0,.1],[.7,.1],[.84,.25],[.88,.8],[.84,1.35],[.62,1.62],[.3,1.74],[0,1.75]],liquid));
+ const glass=std({color:0xffffff,roughness:.02,metalness:.6,transparent:true,opacity:.2,depthWrite:false});
+ g.add(lathe([[0,0],[.78,0],[.94,.16],[1,.8],[.95,1.45],[.7,1.76],[.4,1.9],[.34,2.05],[0,2.05]],glass));
+ const gold=std({color:lin('#f1c479'),roughness:.2,metalness:1});
+ const ring=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.18,40),gold);ring.position.y=2.08;g.add(ring);
+ const cap=new THREE.Group();cap.add(lathe([[0,2.17],[.4,2.17],[.42,2.3],[.34,3.55],[.26,3.72],[0,3.76]],std({color:lin('#3a0a26'),roughness:.18,metalness:.35})));
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.3,10),gold);stem.position.y=1.55;cap.add(stem);
+ const br=new THREE.Mesh(new THREE.CylinderGeometry(.09,.17,.45,16),liquid);br.position.y=.75;br.scale.z=.45;cap.add(br);
+ g.add(cap);
+ const lab=new THREE.Mesh(new THREE.CylinderGeometry(1.005,1.01,.95,40,1,true,-.95,1.9),std({map:label(s.shade),transparent:true,alphaTest:.5,roughness:.4}));lab.position.y=.84;g.add(lab);
+ g.userData.cap=cap;return g;
+}
+function layout(){
+ const tall=innerWidth/innerHeight<.85,rows=tall?[[0,1],[2,3,4],[5,6]]:[[0,1,2,3,4,5,6]],dx=2.45,dy=4.7;
+ bottles.forEach(b=>S.remove(b.shelf));
+ const shelves=rows.map((r,ri)=>{const y=((rows.length-1)/2-ri)*dy-1.6;const sh=new THREE.Mesh(new THREE.BoxGeometry(r.length*dx+.5,.22,2.6),new THREE.MeshStandardMaterial({color:lin('#fff1f6'),roughness:.08,metalness:.25}));sh.position.set(0,y-.11,0);S.add(sh);
+  r.forEach((i,k)=>{const b=bottles[i];b.base.set((k-(r.length-1)/2)*dx,y,0);b.g.position.copy(b.base);b.shelf=k===0?sh:b.shelf});return sh});
+ S.userData.shelves?.forEach(m=>S.remove(m));S.userData.shelves=shelves;
+ const w=Math.max(...rows.map(r=>r.length))*dx+.6,h=rows.length*dy,t=Math.tan(14*Math.PI/180);
+ C.aspect=innerWidth/innerHeight;const topPx=$('header').offsetHeight,botPx=$('#rack').offsetHeight,free=1-(topPx+botPx)/innerHeight;
+ const d=Math.max(h/(2*t*free),w/(2*t*C.aspect*.96))*1.02;const vh=2*d*t,shift=(topPx-botPx)/2/innerHeight*vh;
+ C.position.set(0,shift+d*.1,d);C.lookAt(0,shift,0);C.far=d*3;C.updateProjectionMatrix();
+ R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(innerWidth,innerHeight,false);
+}
+function lift(i){picked=i}
+function drop(){picked=-1}
+function render(t){
+ bottles.forEach((b,i)=>{const on=i===picked,k=.14;b.lift+=((on?1:0)-b.lift)*k;const hov=i===hover?.18:0;
+  b.g.position.y=b.base.y+b.lift*.5+hov;b.g.position.z=b.lift*1.4;b.g.rotation.y=Math.sin(t*.9+i)*.22+b.lift*Math.sin(t*3)*.3;
+  const cap=b.g.userData.cap;cap.position.y=b.lift*1.15;cap.position.x=b.lift*.55;cap.rotation.z=-b.lift*.4});
+ R.render(S,C);
+}
+let hover=-1;const ray=typeof THREE!=='undefined'?new THREE.Raycaster():null;
+function hit(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);const h=ray.intersectObjects(bottles.map(b=>b.g),true)[0];if(!h)return-1;let o=h.object;while(o.parent&&o.userData.i===undefined)o=o.parent;return o.userData.i??-1}
+async function start(){
+ try{await document.fonts.load('66px Shrikhand')}catch(e){}
+ R=new THREE.WebGLRenderer({canvas:$('#stage'),antialias:true,alpha:true});R.outputEncoding=THREE.sRGBEncoding;
+ S=new THREE.Scene();C=new THREE.PerspectiveCamera(28,1,.5,200);
+ const env=new THREE.Scene(),box=(col,k,a,b,d,e,f,g)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(e,f,g),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(k)}));m.position.set(a,b,d);env.add(m)};
+ env.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),new THREE.MeshBasicMaterial({color:0xa96d82,side:THREE.BackSide})));
+ box('#fff',8,-12,4,12,3,18,.5);box('#fff',5,13,2,10,1.2,16,.5);box('#fff0e0',5,0,17,4,16,.5,8);box('#ffd0e4',2,0,-8,19,20,4,.5);
+ const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(env,.02).texture;pm.dispose();
+ const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(-5,8,10);S.add(sun,new THREE.AmbientLight(0xfff0f5,.35));
+ bottles=shades.map((s,i)=>{const g=bottle(s);g.userData.i=i;S.add(g);return{g,base:new THREE.Vector3(),lift:0}});
+ layout();addEventListener('resize',()=>{layout();if(cur<0&&!busy)sizeP()});
+ const st=$('#stage');st.addEventListener('click',e=>{const i=hit(e);if(i>=0)open(i)});
+ st.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){hover=hit(e);st.style.cursor=hover>=0?'pointer':'default';$('#hint').textContent=hover>=0?shades[hover].shade+': '+shades[hover].short:'Pick a bottle and see what gets painted.'}});
+ window.__open=i=>{seen.add(i);nails.children[i].classList.add('on');picked=i;sizeP();show(i)};window.__mid=(i,k)=>{sizeP();plan();paintAt(k,shades[i].col)};window.__close=close;
+ window.__draw=(t=1)=>{bottles.forEach((b,i)=>b.lift=i===picked?1:0);render(t)};
+ sizeP();if(window.__still)render(1);else requestAnimationFrame(function f(ms){if(cur<0)render(ms/1000);requestAnimationFrame(f)});
+}
+start().catch(()=>{$('#hint').textContent='Pick a nail to read about each project.'});
+sizeP();
+}
+</script>
+</body>
+</html>
