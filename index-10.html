@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta property="og:title" content="BinX Tech Frontend Internship">
+    <meta property="og:description" content="A structured project-driven internship.">
+    <meta property="og:image" content="images/logo.png">
+
+    <title>MY_FRONTEND_TRIP</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <fieldset>
+            <header>
+                <p>login</p>
+                <p>Navigation</p>
+                <p>search</p>
+            </header>
+        </fieldset>
+
+        <!-- Day 3 - Flexbox Navbar: logo on one side, links on the other, spaced with gap -->
+        <fieldset>
+            <nav class="navbar">
+                <span class="logo">SAEB.dev</span>
+                <div class="nav-links">
+                    <a href="">Home</a>
+                    <a href="">About</a>
+                    <a href="">Contact</a>
+                </div>
+            </nav>
+        </fieldset>
+
+        <fieldset>
+            <legend><h1>HELLO , I'M SAEB ALAWNEH</h1></legend>
+            <p>CSE STUDENT , INTRESTED IN FRONTEND</p>
+            <img src="imgs/ph1.jpeg" alt="saeb_img">
+        </fieldset>
+
+        <p>hello , im saeb alawneh, i returned to the course after a long break</p>
+        <br>
+
+        <section>
+            <h2>Our Team</h2>
+
+            <!-- Day 3 - Flexbox Cards: row of three equal-width cards -->
+            <div class="card-row">
+                <div class="card">
+                    <h3>Saeb Alawneh</h3>
+                    <p>Frontend Developer</p>
+                </div>
+                <div class="card">
+                    <h3>Team Member 2</h3>
+                    <p>Backend Developer</p>
+                </div>
+                <div class="card">
+                    <h3>Team Member 3</h3>
+                    <p>UI / UX Designer</p>
+                </div>
+            </div>
+        </section>
+        <br>
+
+        <article>
+            <h2>the good news is i returned to learn the html and css , i wish the all good luck</h2>
+        </article>
+
+        <form action="">
+            <h2>enter your informations</h2>
+
+            <label for="name">name</label>
+            <input type="text" name="name" id="name" required placeholder="user name" autofocus>
+            <br><br>
+
+            <label for="age">age</label>
+            <input type="range" name="age" id="age" required min="18" max="63" step="1">
+            <br><br>
+
+            <label for="phone">number phone</label>
+            <input type="tel" name="phone" id="phone" required minlength="10" maxlength="10" value="05">
+            <br><br>
+
+            <label for="email">email</label>
+            <input type="email" name="email" id="email" placeholder="yourname@gmail.com">
+            <br><br>
+
+            <fieldset>
+                <legend>univarsity name :</legend>
+
+                <label for="uni1">AAUP</label>
+                <input type="radio" name="univ" value="AAUP" id="uni1" checked>
+                <br><br>
+
+                <label for="uni2">PTUK</label>
+                <input type="radio" name="univ" value="PTUK" id="uni2">
+                <br><br>
+
+                <label for="uni3">PPU</label>
+                <input type="radio" name="univ" value="PPU" id="uni3">
+                <br><br>
+
+                <label for="uni4">NNU</label>
+                <input type="radio" name="univ" value="NNU" id="uni4">
+                <br><br>
+
+                <label for="uni5">AQU</label>
+                <input type="radio" name="univ" value="AQU" id="uni5">
+                <br><br>
+
+                <label for="uni6">ELSE</label>
+                <input type="radio" name="univ" value="ELSE" id="uni6">
+                <br><br>
+
+                <label for="img">your_img(with smile)</label>
+                <input type="file" name="img" id="img">
+                <br><br>
+
+                <label for="skills">skills</label>
+                <br>
+                <select name="skills" id="skills" multiple>
+                    <optgroup label="web devolpment">
+                        <option value="frontend" selected>frontend</option>
+                        <option value="backend">backend</option>
+                    </optgroup>
+                    <optgroup label="Ai">
+                        <option value="LM">LM</option>
+                    </optgroup>
+                </select>
+                <br><br>
+
+                <textarea name="description" placeholder="write some of words about me" id="description"></textarea>
+            </fieldset>
+            <br><br>
+
+            <fieldset class="but">
+                <button type="submit">submit</button>
+                <button aria-label="Delete">🗑️</button>
+            </fieldset>
+        </form>
+
+        <aside>
+            <p>last news</p>
+            <p>Ad</p>
+        </aside>
+
+        <a href="https://www.linkedin.com/in/saeb-alawneh-9638b631a/">&amp;saeb_alawneh_linkedIn</a>
+        <footer>good luck baby</footer>
+        <p><b>to exit :</b></p>
+        <button aria-label="Close dialog">&times;</button>
+    </main>
+</body>
+</html>
